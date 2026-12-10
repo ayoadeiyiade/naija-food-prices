@@ -1,0 +1,37 @@
+name: update prices and forecasts
+
+on:
+  schedule:
+    - cron: "41 4 * * 2"   # every Tuesday, 04:41 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/update.yml", "requirements.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/fetch_data.py
+      - name: Build forecasts (once the model exists)
+        run: |
+          if [ -f scripts/build.py ]; then pytest -q && python scripts/build.py; else echo "no model yet"; fi
+      - name: Commit changes
+        run: |
+          git config user.name "naija-food-prices bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw public/data
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Refresh prices and forecasts ($(date -u +%Y-%m-%d))" && git push; fi
