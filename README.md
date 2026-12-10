@@ -1,5 +1,7 @@
 # Naija Food Prices
 
+**Live at [naijafoodprices.vercel.app](https://naijafoodprices.vercel.app)**
+
 [![update prices and forecasts](https://github.com/ayoadeiyiade/naija-food-prices/actions/workflows/update.yml/badge.svg)](https://github.com/ayoadeiyiade/naija-food-prices/actions/workflows/update.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
