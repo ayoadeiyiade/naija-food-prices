@@ -35,10 +35,10 @@ than doing nothing would mislead people, so the site doesn't.
 
 ## What it shows instead: tested price ranges
 
-For each food and horizon, the range is today's price times the 5th to 95th
-percentile band (6th to 94th, 7.5th to 92.5th by horizon) of how much that
-food's price actually moved over the same number of months in the previous
-three years. The bands were tuned so that about 80% of real prices land inside,
+For each food and horizon, the range is today's price times the spread of how
+much that food's price actually moved over the same number of months in the
+previous three years: the 7.5th to 92.5th percentile of those moves one month
+ahead, 6th to 94th two months ahead and 5th to 95th three months ahead. The bands were tuned so that about 80% of real prices land inside,
 including in the volatile period since 2023:
 
 | Looking ahead | Real price inside the range | Since 2023 | Typical width |
