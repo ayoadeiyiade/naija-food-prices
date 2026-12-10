@@ -1,0 +1,35 @@
+{
+ "generated": "2026-12-10",
+ "point_forecasts": {
+  "1": {
+   "n": 4473,
+   "mape_model": 7.51,
+   "mape_naive": 7.4,
+   "mape_drift": 10.08,
+   "median_ape_model": 3.82,
+   "median_ape_naive": 3.64,
+   "interval_coverage": 76.1,
+   "direction_accuracy": 54.0
+  },
+  "2": {
+   "n": 4352,
+   "mape_model": 12.66,
+   "mape_naive": 12.32,
+   "mape_drift": 19.06,
+   "median_ape_model": 7.83,
+   "median_ape_naive": 7.17,
+   "interval_coverage": 69.1,
+   "direction_accuracy": 52.6
+  },
+  "3": {
+   "n": 4326,
+   "mape_model": 16.34,
+   "mape_naive": 15.96,
+   "mape_drift": 29.74,
+   "median_ape_model": 11.14,
+   "median_ape_naive": 10.53,
+   "interval_coverage": 64.9,
+   "direction_accuracy": 52.2
+  }
+ }
+}

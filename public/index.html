@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naija Food Prices · what food costs and where prices are heading</title>
+<meta name="description" content="Monthly market prices for rice, beans, yam, oil, tomatoes, fuel and more in Nigerian markets, with tested price ranges for the next three months. Free, from World Food Programme data.">
+<meta property="og:title" content="Naija Food Prices">
+<meta property="og:description" content="What food costs in Nigerian markets, and the likely price range for the next three months.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23166534'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='bold' font-size='17' fill='%23fff' text-anchor='middle'%3E%E2%82%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FAFAF8;color:#16181C;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#166534}
+:focus-visible{outline:2px solid #166534;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 64px}
+header{padding:34px 0 12px}
+h1{margin:0 0 8px;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.lede{margin:0;color:#3A3F47;font-size:17px;max-width:720px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 8px}
+.bar label{font-weight:500}
+select,input[type=search]{min-height:44px;padding:0 12px;border:1px solid #C9CBC6;border-radius:8px;background:#fff;font:inherit;font-size:15px}
+input[type=search]{flex:1 1 200px}
+.note{font-size:14px;color:#4A4F57;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #E2E3DF;border-radius:10px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:44px}
+.card:hover{border-color:#9CA3AF}
+.card[aria-pressed=true]{border-color:#166534;box-shadow:0 0 0 1px #166534}
+.cname{font-weight:600}
+.unit{font-size:13px;color:#4A4F57}
+.price{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;margin:6px 0 2px}
+.chg{font-size:13px}
+.up{color:#9A3412}.down{color:#166534}.flat{color:#4A4F57}
+.range{font-size:13px;color:#3A3F47;margin-top:6px;padding-top:6px;border-top:1px solid #F0F0EC}
+.detail{background:#fff;border:1px solid #E2E3DF;border-radius:10px;padding:18px 20px;margin:18px 0}
+.detail h2{margin:0 0 4px;font-size:20px}
+.detail .sub{color:#4A4F57;font-size:14px;margin:0 0 12px}
+.ranges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 4px}
+.rbox{background:#F4F8F5;border-radius:8px;padding:10px 12px}
+.rbox .m{font-size:13px;color:#3A3F47}
+.rbox .v{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500}
+svg text{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#4A4F57}
+h2.sec{font-size:22px;margin:40px 0 10px}
+.movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.movers ol{margin:0;padding-left:22px}
+.movers li{margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #E2E3DF;border-radius:8px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #F0F0EC}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:#4A4F57;font-size:13px}
+.scroll{overflow-x:auto}
+.prose p{max-width:760px;color:#2B2F36}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:13px;color:#4A4F57}
+.empty{padding:30px 0;color:#4A4F57;text-align:center}
+@media (max-width:560px){h1{font-size:27px}.price{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Naija Food Prices</h1>
+<p class="lede">What staple foods cost in Nigerian markets each month, and the range prices are likely to fall in over the next three months, tested against real past prices before it was shown to anyone.</p>
+</header>
+
+<div class="bar">
+<label for="state">State</label>
+<select id="state"></select>
+<input id="find" type="search" placeholder="Find a food, e.g. rice, beans, oil" aria-label="Find a food">
+</div>
+<p class="note" id="statenote"></p>
+
+<section id="detail" class="detail" hidden aria-live="polite"></section>
+<div class="grid" id="grid"><div class="empty">Loading prices…</div></div>
+
+<section id="moversSec" hidden>
+<h2 class="sec">Biggest changes over the past year</h2><p class="note" id="moversNote"></p>
+<div class="movers"><div><h3 style="margin:0 0 8px;font-size:16px">Rose the most</h3><ol id="risers"></ol></div><div><h3 style="margin:0 0 8px;font-size:16px">Rose the least or fell</h3><ol id="fallers"></ol></div></div>
+</section>
+
+<section class="prose">
+<h2 class="sec">How sure is this?</h2>
+<p><strong>The price ranges are tested.</strong> Each range comes from how much that food's price has actually moved over the same number of months in the last three years. Before showing them, every past month since 2019 was replayed: the ranges were built using only data available at that moment, then compared with what prices actually did.</p>
+<div class="scroll"><table id="rangeTable"><thead><tr><th>Looking ahead</th><th>Real price landed inside the range</th><th>Since 2023</th><th>Typical range width</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:16px"><strong>No forecast here beats "same as this month".</strong> A gradient-boosted machine learning model was also trained on all states' price histories, with seasonal patterns, fuel prices and trends across states. Tested the same way, it was no better at predicting next month's exact price than simply assuming no change, and it called the direction of the move right only about half the time. Nigerian food prices in this data behave almost like a random walk from one month to the next, so this site shows honest ranges instead of a single confident number.</p>
+<div class="scroll"><table id="evalTable"><thead><tr><th>Looking ahead</th><th>ML model, average error</th><th>"No change", average error</th><th>Model got the direction right</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:16px">When a food's past moves were so large that the range would run from less than half to more than double today's price, the site says it's too uncertain to be useful rather than showing a meaningless range.</p>
+
+<h2 class="sec">About the data</h2>
+<p>Prices come from the <a href="https://data.humdata.org/dataset/wfp-food-prices-for-nigeria">World Food Programme's market monitoring</a>, published on the Humanitarian Data Exchange (CC BY-IGO). Each figure is the median retail price across the markets WFP monitors in that state that month. WFP currently collects prices in the northeast (Borno and Yobe, and Adamawa until late 2025). Other states have prices up to January 2023, shown here as history. Units follow WFP's local measures: "per 2.5 kg" is roughly one mudu for grains.</p>
+<p>The data refreshes automatically every week. National coverage from the National Bureau of Statistics is planned.</p>
+</section>
+
+<footer>Built by <a href="https://ayoadeiyiade.vercel.app">Ayoade Victor Iyiade</a>. Open source on <a href="https://github.com/ayoadeiyiade/naija-food-prices">GitHub</a>. Not affiliated with WFP. Prices vary by market and seller; use these as a guide.</footer>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const naira = v => v == null ? "–" : "₦" + Math.round(v).toLocaleString("en-NG");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mlabel = ym => { const [y, m] = ym.split("-"); return MONTHS[+m - 1] + " " + y; };
+  const pct = v => v == null ? "" : (v > 0 ? "+" : "") + v.toFixed(0) + "%";
+  const cls = v => v == null ? "flat" : v > 2 ? "up" : v < -2 ? "down" : "flat";
+  let DATA, current = null;
+
+  function seriesFor(state) { return DATA.series.filter(s => s.state === state); }
+
+  function populateStates() {
+    const live = [...new Set(DATA.series.filter(s => s.live).map(s => s.state))].sort();
+    const past = [...new Set(DATA.series.filter(s => !s.live).map(s => s.state))].filter(s => !live.includes(s)).sort();
+    $("state").innerHTML =
+      `<optgroup label="Current prices">${live.map(s => `<option>${esc(s)}</option>`).join("")}</optgroup>` +
+      `<optgroup label="Past prices only">${past.map(s => `<option>${esc(s)}</option>`).join("")}</optgroup>`;
+    const fromUrl = new URLSearchParams(location.search).get("state");
+    if (fromUrl && [...live, ...past].includes(fromUrl)) $("state").value = fromUrl;
+  }
+
+  function render() {
+    const state = $("state").value, q = $("find").value.trim().toLowerCase();
+    const all = seriesFor(state);
+    const live = all.some(s => s.live);
+    const last = all.reduce((m, s) => s.last_month > m ? s.last_month : m, "");
+    $("statenote").textContent = live
+      ? `Latest prices: ${mlabel(last)}. Tap a food to see its price history and the likely range for the next three months.`
+      : `WFP stopped collecting prices in ${state} after ${mlabel(last)}. These are past prices only, with no outlook.`;
+    const list = all.filter(s => !q || s.commodity.toLowerCase().includes(q))
+      .sort((a, b) => (b.live - a.live) || a.commodity.localeCompare(b.commodity));
+    $("grid").innerHTML = list.length ? list.map((s, i) => {
+      const r = s.ranges && s.ranges[0];
+      return `<button class="card" data-i="${DATA.series.indexOf(s)}" aria-pressed="${current === s}">
+        <span class="cname">${esc(s.commodity)}</span><span class="unit">${esc(s.unit)}${s.live ? "" : " · " + mlabel(s.last_month)}</span>
+        <span class="price">${naira(s.price)}</span>
+        <span class="chg"><span class="${cls(s.change_1m)}">${s.change_1m == null ? "" : pct(s.change_1m) + " in a month"}</span>${s.change_12m == null ? "" : ` · <span class="${cls(s.change_12m)}">${pct(s.change_12m)} in a year</span>`}</span>
+        ${r ? `<span class="range">Next month: ${r.too_uncertain ? "too uncertain to say" : naira(r.low) + " to " + naira(r.high)}</span>` : ""}
+      </button>`;
+    }).join("") : '<div class="empty">No foods match that search.</div>';
+    $("grid").querySelectorAll(".card").forEach(b => b.addEventListener("click", () => showDetail(DATA.series[+b.dataset.i])));
+
+    const ranked = all.filter(s => s.change_12m != null && (!live || s.live)).sort((a, b) => b.change_12m - a.change_12m);
+    $("moversSec").hidden = ranked.length < 6;
+    $("moversNote").textContent = live ? "" : `Up to ${mlabel(last)}, the last month WFP recorded prices in ${state}.`;
+    $("risers").innerHTML = ranked.slice(0, 5).map(s => `<li>${esc(s.commodity)} <span class="${cls(s.change_12m)}">${pct(s.change_12m)}</span></li>`).join("");
+    $("fallers").innerHTML = ranked.slice(-5).reverse().map(s => `<li>${esc(s.commodity)} <span class="${cls(s.change_12m)}">${pct(s.change_12m)}</span></li>`).join("");
+    const p = new URLSearchParams(location.search); p.set("state", state); history.replaceState(null, "", "?" + p);
+  }
+
+  function chart(s) {
+    const pts = s.history.filter(h => h[1] != null);
+    const fut = s.ranges ? s.ranges.filter(r => !r.too_uncertain) : [];
+    const months = s.history.map(h => h[0]).concat(fut.map(r => r.month));
+    const vals = pts.map(p => p[1]).concat(fut.flatMap(r => [r.low, r.high]));
+    const W = 900, H = 260, P = {l: 70, r: 14, t: 12, b: 28};
+    const min = Math.min(...vals) * 0.92, max = Math.max(...vals) * 1.05;
+    const x = ym => P.l + months.indexOf(ym) * (W - P.l - P.r) / Math.max(1, months.length - 1);
+    const y = v => P.t + (1 - (v - min) / (max - min)) * (H - P.t - P.b);
+    const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+    let band = "";
+    if (fut.length) {
+      const lastPt = pts[pts.length - 1];
+      const top = [[lastPt[0], lastPt[1]], ...fut.map(r => [r.month, r.high])];
+      const bot = [...fut.map(r => [r.month, r.low])].reverse().concat([[lastPt[0], lastPt[1]]]);
+      band = `<path d="M${top.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("L")}L${bot.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("L")}Z" fill="#166534" fill-opacity=".14"/>`;
+    }
+    const ticks = [min, (min + max) / 2, max].map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEEEA"/><text x="${P.l - 8}" y="${y(v) + 4}" text-anchor="end">${naira(v)}</text>`).join("");
+    const years = months.filter(m => m.endsWith("-01")).map(m => `<text x="${x(m)}" y="${H - 8}" text-anchor="middle">${m.slice(0, 4)}</text>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Price of ${esc(s.commodity)} over time${fut.length ? ", with the likely range for the next months shaded" : ""}">${ticks}${years}${band}<path d="${line}" fill="none" stroke="#16181C" stroke-width="2"/></svg>`;
+  }
+
+  function showDetail(s) {
+    current = s;
+    const d = $("detail");
+    const vs = s.vs_12m_avg == null ? "" : ` That's ${Math.abs(s.vs_12m_avg).toFixed(0)}% ${s.vs_12m_avg >= 0 ? "above" : "below"} its average over the past year.`;
+    d.innerHTML = `<h2>${esc(s.commodity)} in ${esc(s.state)}</h2>
+      <p class="sub">${naira(s.price)} ${esc(s.unit)} in ${mlabel(s.last_month)}.${vs}</p>
+      ${chart(s)}
+      ${s.ranges ? `<div class="ranges">${s.ranges.map(r => `<div class="rbox"><div class="m">${mlabel(r.month)}</div><div class="v">${r.too_uncertain ? "Too uncertain" : naira(r.low) + " – " + naira(r.high)}</div></div>`).join("")}</div>
+      <p class="sub" style="margin-top:8px">In testing, real prices landed inside ranges like these about 8 times out of 10. The shaded area on the chart shows them.</p>` : `<p class="sub">No outlook: there are no recent prices for this state.</p>`}`;
+    d.hidden = false;
+    document.querySelectorAll(".card").forEach(c => c.setAttribute("aria-pressed", DATA.series[+c.dataset.i] === s));
+    d.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  function fillTables(ev) {
+    const rb = DATA.range_backtest;
+    $("rangeTable").querySelector("tbody").innerHTML = [1, 2, 3].map(h => {
+      const r = rb[h];
+      return `<tr><td>${h} month${h > 1 ? "s" : ""}</td><td>${r.coverage}%</td><td>${r.coverage_2023_on}%</td><td>±${(r.median_width_pct / 2).toFixed(0)}%</td></tr>`;
+    }).join("");
+    if (!ev) { $("evalTable").closest(".scroll").hidden = true; return; }
+    $("evalTable").querySelector("tbody").innerHTML = [1, 2, 3].map(h => {
+      const e = ev.point_forecasts[h];
+      return `<tr><td>${h} month${h > 1 ? "s" : ""}</td><td>${e.mape_model}%</td><td>${e.mape_naive}%</td><td>${e.direction_accuracy}%</td></tr>`;
+    }).join("");
+  }
+
+  Promise.all([
+    fetch("data/prices.json").then(r => r.json()),
+    fetch("data/evaluation.json").then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([data, ev]) => {
+    DATA = data;
+    populateStates();
+    fillTables(ev);
+    render();
+    $("state").addEventListener("change", () => { current = null; $("detail").hidden = true; render(); });
+    let t; $("find").addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 150); });
+  }).catch(() => { $("grid").innerHTML = '<div class="empty">Prices could not be loaded. Please refresh.</div>'; });
+})();
+</script>
+</body>
+</html>

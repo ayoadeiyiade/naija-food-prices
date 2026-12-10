@@ -26,9 +26,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python scripts/fetch_data.py
-      - name: Build forecasts (once the model exists)
+      - name: Test and build
         run: |
-          if [ -f scripts/build.py ]; then pytest -q && python scripts/build.py; else echo "no model yet"; fi
+          pytest -q
+          # re-run the slower model comparison once a month, the rest of the time just refresh prices and ranges
+          if [ "$(date -u +%d)" -le 07 ]; then python scripts/build.py --evaluate; else python scripts/build.py; fi
       - name: Commit changes
         run: |
           git config user.name "naija-food-prices bot"
