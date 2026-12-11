@@ -1,9 +1,10 @@
-"""Build the site's data files from the raw WFP prices.
+"""Build the site's data files from the raw WFP prices and NBS tables.
 
     python scripts/build.py              # prices, ranges, range backtest
     python scripts/build.py --evaluate   # also re-run the full model comparison (slow, ~5 min)
 
-Writes public/data/prices.json (everything the site shows) and, with
+Writes public/data/prices.json (state prices and ranges), public/data/nbs.json
+(the Nigeria overview) and, with
 --evaluate, public/data/evaluation.json.
 """
 
@@ -20,9 +21,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 import model as M  # noqa: E402
+import nbs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "wfp_food_prices_nga.csv"
+NBS_RAW = ROOT / "data" / "raw" / "nbs"
 OUT = ROOT / "public" / "data"
 HISTORY_MONTHS = 60
 LIVE_WITHIN_MONTHS = 3   # a series counts as current if it has a price this recent
@@ -102,6 +105,12 @@ def build(evaluate: bool = False) -> dict:
     (OUT / "prices.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     print(f"prices.json: {len(series)} series, {sum(s['live'] for s in series)} current, latest month {payload['latest_data_month']}")
     print("range backtest:", payload["range_backtest"])
+
+    overview = nbs.build_overview(NBS_RAW) if NBS_RAW.exists() else None
+    if overview:
+        overview["updated"] = date.today().isoformat()
+        (OUT / "nbs.json").write_text(json.dumps(overview, separators=(",", ":")), encoding="utf-8")
+        print(f"nbs.json: {len(overview['items'])} foods, {overview['months'][0]} to {overview['latest_month']}")
 
     if evaluate:
         bt = M.backtest(df, start="2019-01-01", step_months=3, max_iter=200)

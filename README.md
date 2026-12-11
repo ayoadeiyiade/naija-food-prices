@@ -5,9 +5,14 @@
 [![update prices and forecasts](https://github.com/ayoadeiyiade/naija-food-prices/actions/workflows/update.yml/badge.svg)](https://github.com/ayoadeiyiade/naija-food-prices/actions/workflows/update.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-What staple foods cost in Nigerian markets each month, and the range prices
+What staple foods cost across Nigeria each month, which states are cheapest
+and dearest, and, where markets are still tracked monthly, the range prices
 are likely to fall in over the next one to three months, with every range
 tested against real past prices before it is shown.
+
+Two views: **All Nigeria** (National Bureau of Statistics, 42 foods, national
+and zone averages plus the cheapest and dearest state) and **By state, with
+outlook** (World Food Programme, state prices and tested ranges).
 
 Covers rice, beans, maize, millet, sorghum, cowpeas, yam, groundnuts, palm
 and vegetable oil, tomatoes, onions, eggs, fish, meat, bread, sugar, salt,
@@ -76,23 +81,46 @@ empty so nothing is learned from invented stretches.
 **Coverage is the main limitation.** WFP currently collects prices only in the
 northeast: Borno and Yobe (to November 2026) and Adamawa (to November 2025).
 Eleven other states, including Lagos, Kano, Kaduna, Oyo and Abia, stop in
-January 2023. The site shows those as history only. Adding the National
-Bureau of Statistics' monthly Food Price Watch for all 36 states and the FCT
-is the next step.
+January 2023. The site shows those as history only.
+
+### NBS Selected Food Price Watch
+
+The All Nigeria view uses the [National Bureau of Statistics' Selected Food
+Price Watch](https://microdata.nigerianstat.gov.ng/index.php/catalog/162),
+collected in all 36 states and the FCT. Each monthly Excel table gives, for 42
+foods, the national average, the average in each of the six geopolitical
+zones, and the single highest and lowest state. NBS does not publish a full
+state-by-state table, so the site does not show one.
+
+Things worth knowing about this data:
+
+The month is read from the table header, not the sheet name, because several
+sheets carry the name of an older month. NBS changed its basket in January
+2025 (new item names, eggs priced singly instead of by size), so files before
+that are skipped and history starts in December 2024 (from the January 2025
+file's "last month" column). A month with no file of its own is filled from
+the next month's "last month" column. NBS releases late: in December 2026 the
+newest month is May 2026. Many national figures move under 1% a month, and some
+state figures repeat exactly for months, which points to gaps being filled
+when markets are missed. With this little history and this much smoothing,
+the site shows no ranges or forecasts for NBS prices.
 
 ## How it runs
 
 A GitHub Action (`.github/workflows/update.yml`) runs every Tuesday: it
-downloads the latest WFP file, runs the tests, rebuilds the site data and
-commits it. Vercel redeploys on that commit. The slower model comparison is
+downloads the latest WFP file, checks NBS for new months (cached Excel files
+live in `data/raw/nbs/`, and a failed NBS download keeps the cache), runs the
+tests, rebuilds the site data and commits it. Vercel redeploys on that commit. The slower model comparison is
 re-run in the first week of each month.
 
 ```
 scripts/fetch_data.py   download from HDX
+scripts/fetch_nbs.py    download new NBS Food Price Watch tables
+scripts/nbs.py          parse NBS tables into the national and zone view
 scripts/model.py        cleaning, features, the ML model, ranges, backtests
 scripts/build.py        writes public/data/*.json
 public/index.html       the site (no framework, no server)
-tests/                  pytest: cleaning, leakage, ranges, the model
+tests/                  pytest: cleaning, leakage, ranges, the model, NBS parsing
 ```
 
 Run locally:
@@ -100,6 +128,7 @@ Run locally:
 ```bash
 pip install -r requirements.txt
 python scripts/fetch_data.py
+python scripts/fetch_nbs.py
 python scripts/build.py --evaluate
 python -m http.server -d public 8000
 pytest

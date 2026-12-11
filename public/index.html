@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naija Food Prices · what food costs and where prices are heading</title>
-<meta name="description" content="Monthly market prices for rice, beans, yam, oil, tomatoes, fuel and more in Nigerian markets, with tested price ranges for the next three months. Free, from World Food Programme data.">
+<meta name="description" content="What rice, beans, garri, yam, oil, tomatoes and 40 other foods cost across Nigeria, the cheapest and dearest states, and tested price ranges in the northeast. Free, from NBS and World Food Programme data.">
 <meta property="og:title" content="Naija Food Prices">
-<meta property="og:description" content="What food costs in Nigerian markets, and the likely price range for the next three months.">
+<meta property="og:description" content="What food costs across Nigeria, by zone and state, plus tested price ranges for the northeast.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23166534'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='bold' font-size='17' fill='%23fff' text-anchor='middle'%3E%E2%82%A6%3C/text%3E%3C/svg%3E">
@@ -57,6 +57,15 @@ th{font-weight:500;color:#4A4F57;font-size:13px}
 .prose p{max-width:760px;color:#2B2F36}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:13px;color:#4A4F57}
 .empty{padding:30px 0;color:#4A4F57;text-align:center}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E2E3DF;margin:20px 0 0}
+.tab{font:inherit;font-weight:500;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer;color:#4A4F57;margin-bottom:-1px}
+.tab[aria-selected=true]{color:#16181C;border-bottom-color:#166534}
+.where{font-size:13px;color:#3A3F47;margin-top:6px;padding-top:6px;border-top:1px solid #F0F0EC}
+.zones{display:grid;gap:6px;margin:14px 0 6px}
+.zrow{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;font-size:14px}
+.zbar{height:12px;background:#166534;border-radius:3px;opacity:.75}
+.zval{font-family:'IBM Plex Mono',monospace;text-align:right}
+.callout{background:#FFF8EB;border:1px solid #F1DDB4;border-radius:8px;padding:10px 14px;font-size:14px;color:#3A3F47;margin:0 0 16px}
 @media (max-width:560px){h1{font-size:27px}.price{font-size:20px}}
 </style>
 </head>
@@ -64,9 +73,26 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
 <div class="wrap">
 <header>
 <h1>Naija Food Prices</h1>
-<p class="lede">What staple foods cost in Nigerian markets each month, and the range prices are likely to fall in over the next three months, tested against real past prices before it was shown to anyone.</p>
+<p class="lede">What staple foods cost across Nigeria each month, which states are cheapest and dearest, and, where markets are still tracked monthly, the range prices are likely to fall in over the next three months, tested against real past prices.</p>
 </header>
 
+<div class="tabs" role="tablist" aria-label="View">
+<button class="tab" role="tab" id="tab-nigeria" aria-controls="nigeriaView" aria-selected="true">All Nigeria</button>
+<button class="tab" role="tab" id="tab-states" aria-controls="statesView" aria-selected="false">By state, with outlook</button>
+</div>
+
+<section id="nigeriaView" role="tabpanel" aria-labelledby="tab-nigeria">
+<div class="bar"><input id="nfind" type="search" placeholder="Find a food, e.g. rice, garri, tomatoes" aria-label="Find a food"></div>
+<p class="callout" id="nnote">Loading…</p>
+<section id="ndetail" class="detail" hidden aria-live="polite"></section>
+<div class="grid" id="ngrid"></div>
+<section id="nmoversSec" hidden>
+<h2 class="sec">Biggest changes over the past year, nationwide</h2><p class="note" id="nmoversNote"></p>
+<div class="movers"><div><h3 style="margin:0 0 8px;font-size:16px">Rose the most</h3><ol id="nrisers"></ol></div><div><h3 style="margin:0 0 8px;font-size:16px">Fell the most</h3><ol id="nfallers"></ol></div></div>
+</section>
+</section>
+
+<section id="statesView" role="tabpanel" aria-labelledby="tab-states" hidden>
 <div class="bar">
 <label for="state">State</label>
 <select id="state"></select>
@@ -81,21 +107,23 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
 <h2 class="sec">Biggest changes over the past year</h2><p class="note" id="moversNote"></p>
 <div class="movers"><div><h3 style="margin:0 0 8px;font-size:16px">Rose the most</h3><ol id="risers"></ol></div><div><h3 style="margin:0 0 8px;font-size:16px">Rose the least or fell</h3><ol id="fallers"></ol></div></div>
 </section>
+</section>
 
 <section class="prose">
-<h2 class="sec">How sure is this?</h2>
-<p><strong>The price ranges are tested.</strong> Each range comes from how much that food's price has actually moved over the same number of months in the last three years. Before showing them, every past month since 2019 was replayed: the ranges were built using only data available at that moment, then compared with what prices actually did.</p>
+<h2 class="sec">How sure is the outlook?</h2>
+<p><strong>The price ranges in the state view are tested.</strong> Each range comes from how much that food's price has actually moved over the same number of months in the last three years. Before showing them, every past month since 2019 was replayed: the ranges were built using only data available at that moment, then compared with what prices actually did.</p>
 <div class="scroll"><table id="rangeTable"><thead><tr><th>Looking ahead</th><th>Real price landed inside the range</th><th>Since 2023</th><th>Typical range width</th></tr></thead><tbody></tbody></table></div>
 <p style="margin-top:16px"><strong>No forecast here beats "same as this month".</strong> A gradient-boosted machine learning model was also trained on all states' price histories, with seasonal patterns, fuel prices and trends across states. Tested the same way, it was no better at predicting next month's exact price than simply assuming no change, and it called the direction of the move right only about half the time. Nigerian food prices in this data behave almost like a random walk from one month to the next, so this site shows honest ranges instead of a single confident number.</p>
 <div class="scroll"><table id="evalTable"><thead><tr><th>Looking ahead</th><th>ML model, average error</th><th>"No change", average error</th><th>Model got the direction right</th></tr></thead><tbody></tbody></table></div>
 <p style="margin-top:16px">When a food's past moves were so large that the range would run from less than half to more than double today's price, the site says it's too uncertain to be useful rather than showing a meaningless range.</p>
 
 <h2 class="sec">About the data</h2>
-<p>Prices come from the <a href="https://data.humdata.org/dataset/wfp-food-prices-for-nigeria">World Food Programme's market monitoring</a>, published on the Humanitarian Data Exchange (CC BY-IGO). Each figure is the median retail price across the markets WFP monitors in that state that month. WFP currently collects prices in the northeast (Borno and Yobe, and Adamawa until late 2025). Other states have prices up to January 2023, shown here as history. Units follow WFP's local measures: "per 2.5 kg" is roughly one mudu for grains.</p>
-<p>The data refreshes automatically every week. National coverage from the National Bureau of Statistics is planned.</p>
+<p><strong>All Nigeria</strong> uses the National Bureau of Statistics' <a href="https://microdata.nigerianstat.gov.ng/index.php/catalog/162">Selected Food Price Watch</a>, collected in all 36 states and the FCT. NBS publishes the national average, the average in each of the six zones, and the single cheapest and dearest state for each food, not a full state-by-state table, so that's what this view shows. NBS releases each month a few months late, and the site picks up new months automatically. NBS changed its basket of foods in January 2025, so history here starts in December 2024. Many NBS figures move very little from month to month, and some state figures repeat exactly for months, which suggests gaps are filled in when collectors miss a market. Treat month-to-month changes under about 1% as noise.</p>
+<p><strong>By state, with outlook</strong> uses prices from the <a href="https://data.humdata.org/dataset/wfp-food-prices-for-nigeria">World Food Programme's market monitoring</a>, published on the Humanitarian Data Exchange (CC BY-IGO). Each figure is the median retail price across the markets WFP monitors in that state that month. WFP currently collects prices in the northeast (Borno and Yobe, and Adamawa until late 2025). Other states have prices up to January 2023, shown here as history. Units follow WFP's local measures: "per 2.5 kg" is roughly one mudu for grains.</p>
+<p>Both sources are checked automatically every week.</p>
 </section>
 
-<footer>Built by <a href="https://ayoadeiyiade.vercel.app">Ayoade Victor Iyiade</a>. Open source on <a href="https://github.com/ayoadeiyiade/naija-food-prices">GitHub</a>. Not affiliated with WFP. Prices vary by market and seller; use these as a guide.</footer>
+<footer>Built by <a href="https://ayoadeiyiade.vercel.app">Ayoade Victor Iyiade</a>. Open source on <a href="https://github.com/ayoadeiyiade/naija-food-prices">GitHub</a>. Not affiliated with NBS or WFP. Prices vary by market and seller; use these as a guide.</footer>
 </div>
 
 <script>
@@ -105,9 +133,66 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
   const naira = v => v == null ? "–" : "₦" + Math.round(v).toLocaleString("en-NG");
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const mlabel = ym => { const [y, m] = ym.split("-"); return MONTHS[+m - 1] + " " + y; };
-  const pct = v => v == null ? "" : (v > 0 ? "+" : "") + v.toFixed(0) + "%";
+  const pct = v => v == null ? "" : (v > 0 ? "+" : "") + (Math.abs(v) < 1 && v !== 0 ? v.toFixed(1) : v.toFixed(0)) + "%";
   const cls = v => v == null ? "flat" : v > 2 ? "up" : v < -2 ? "down" : "flat";
-  let DATA, current = null;
+  let DATA, NBS = null, current = null, ncurrent = null;
+
+  // ---------- All Nigeria (NBS) ----------
+  function monthsAgo(ym) {
+    const [y, m] = ym.split("-").map(Number), now = new Date();
+    return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+  }
+
+  function nrender() {
+    const q = $("nfind").value.trim().toLowerCase();
+    const ago = monthsAgo(NBS.latest_month);
+    $("nnote").textContent = `Nationwide averages for ${mlabel(NBS.latest_month)}, the latest month the National Bureau of Statistics has published` +
+      (ago > 1 ? ` (${ago} months ago; NBS releases figures late)` : "") + `. Prices in your own market can differ a lot. Tap a food for its trend and prices by zone.`;
+    const list = NBS.items.filter(i => i.price != null && (!q || i.name.toLowerCase().includes(q)));
+    $("ngrid").innerHTML = list.length ? list.map(i => `<button class="card" data-k="${esc(i.key)}" aria-pressed="${ncurrent === i}">
+        <span class="cname">${esc(i.name)}</span><span class="unit">${esc(i.unit || "")}</span>
+        <span class="price">${naira(i.price)}</span>
+        <span class="chg"><span class="${cls(i.mom)}">${i.mom == null ? "" : pct(i.mom) + " in a month"}</span>${i.yoy == null ? "" : ` · <span class="${cls(i.yoy)}">${pct(i.yoy)} in a year</span>`}</span>
+        ${i.low.state ? `<span class="where">Cheapest: ${esc(i.low.state)} ${naira(i.low.price)}<br>Dearest: ${esc(i.high.state)} ${naira(i.high.price)}</span>` : ""}
+      </button>`).join("") : '<div class="empty">No foods match that search.</div>';
+    $("ngrid").querySelectorAll(".card").forEach(b => b.addEventListener("click", () => nshowDetail(NBS.items.find(i => i.key === b.dataset.k))));
+    const ranked = NBS.items.filter(i => i.yoy != null).sort((a, b) => b.yoy - a.yoy);
+    $("nmoversSec").hidden = ranked.length < 6;
+    $("nmoversNote").textContent = `${mlabel(NBS.latest_month)} compared with a year earlier.`;
+    $("nrisers").innerHTML = ranked.slice(0, 5).map(i => `<li>${esc(i.name)} <span class="${cls(i.yoy)}">${pct(i.yoy)}</span></li>`).join("");
+    $("nfallers").innerHTML = ranked.slice(-5).reverse().map(i => `<li>${esc(i.name)} <span class="${cls(i.yoy)}">${pct(i.yoy)}</span></li>`).join("");
+  }
+
+  function nshowDetail(i) {
+    ncurrent = i;
+    const zones = NBS.zones.map(z => [z, i.zones[z]]).filter(z => z[1] != null);
+    const zmax = Math.max(...zones.map(z => z[1]));
+    const d = $("ndetail");
+    d.innerHTML = `<h2>${esc(i.name)}, Nigeria</h2>
+      <p class="sub">${naira(i.price)} ${esc(i.unit || "")} on average in ${mlabel(NBS.latest_month)}.${i.low.state ? ` Cheapest in ${esc(i.low.state)} (${naira(i.low.price)}), dearest in ${esc(i.high.state)} (${naira(i.high.price)}).` : ""}</p>
+      ${chart({commodity: i.name + " nationwide", history: NBS.months.map((m, k) => [m, i.history[k], 1])})}
+      <h3 style="margin:16px 0 0;font-size:16px">By zone, ${mlabel(NBS.latest_month)}</h3>
+      <div class="zones">${zones.sort((a, b) => a[1] - b[1]).map(z => `<div class="zrow"><span>${esc(z[0])}</span><span class="zbar" style="width:${(100 * z[1] / zmax).toFixed(1)}%"></span><span class="zval">${naira(z[1])}</span></div>`).join("")}</div>
+      <p class="sub">NBS figures. There's no outlook for nationwide prices: NBS data arrives months late and has too short a history to test ranges against.</p>`;
+    d.hidden = false;
+    $("ngrid").querySelectorAll(".card").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === i.key));
+    d.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  function setView(v, push) {
+    if (!NBS) v = "states";
+    $("tab-nigeria").setAttribute("aria-selected", v === "nigeria");
+    $("tab-states").setAttribute("aria-selected", v === "states");
+    $("tab-nigeria").tabIndex = v === "nigeria" ? 0 : -1;
+    $("tab-states").tabIndex = v === "states" ? 0 : -1;
+    $("nigeriaView").hidden = v !== "nigeria";
+    $("statesView").hidden = v !== "states";
+    if (push) {
+      const p = new URLSearchParams(location.search);
+      if (v === "nigeria") { p.delete("state"); p.set("view", "nigeria"); } else { p.delete("view"); p.set("state", $("state").value); }
+      history.replaceState(null, "", "?" + p);
+    }
+  }
 
   function seriesFor(state) { return DATA.series.filter(s => s.state === state); }
 
@@ -147,7 +232,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
     $("moversNote").textContent = live ? "" : `Up to ${mlabel(last)}, the last month WFP recorded prices in ${state}.`;
     $("risers").innerHTML = ranked.slice(0, 5).map(s => `<li>${esc(s.commodity)} <span class="${cls(s.change_12m)}">${pct(s.change_12m)}</span></li>`).join("");
     $("fallers").innerHTML = ranked.slice(-5).reverse().map(s => `<li>${esc(s.commodity)} <span class="${cls(s.change_12m)}">${pct(s.change_12m)}</span></li>`).join("");
-    const p = new URLSearchParams(location.search); p.set("state", state); history.replaceState(null, "", "?" + p);
+    if (!$("statesView").hidden) { const p = new URLSearchParams(location.search); p.delete("view"); p.set("state", state); history.replaceState(null, "", "?" + p); }
   }
 
   function chart(s) {
@@ -155,7 +240,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
     const fut = s.ranges ? s.ranges.filter(r => !r.too_uncertain) : [];
     const months = s.history.map(h => h[0]).concat(fut.map(r => r.month));
     const vals = pts.map(p => p[1]).concat(fut.flatMap(r => [r.low, r.high]));
-    const W = 900, H = 260, P = {l: 70, r: 14, t: 12, b: 28};
+    const W = Math.round(Math.max(320, Math.min(900, document.querySelector(".wrap").clientWidth - 42))), H = W < 600 ? 200 : 260, P = {l: 70, r: 14, t: 12, b: 28};
     const min = Math.min(...vals) * 0.92, max = Math.max(...vals) * 1.05;
     const x = ym => P.l + months.indexOf(ym) * (W - P.l - P.r) / Math.max(1, months.length - 1);
     const y = v => P.t + (1 - (v - min) / (max - min)) * (H - P.t - P.b);
@@ -202,11 +287,24 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #E2E3DF;font-size:1
   Promise.all([
     fetch("data/prices.json").then(r => r.json()),
     fetch("data/evaluation.json").then(r => r.ok ? r.json() : null).catch(() => null),
-  ]).then(([data, ev]) => {
-    DATA = data;
+    fetch("data/nbs.json").then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([data, ev, nbs]) => {
+    DATA = data; NBS = nbs;
     populateStates();
     fillTables(ev);
+    const params = new URLSearchParams(location.search);
+    setView(params.get("state") && params.get("view") !== "nigeria" ? "states" : "nigeria", false);
+    if (NBS) { nrender(); } else { $("tab-nigeria").hidden = true; }
     render();
+    $("tab-nigeria").addEventListener("click", () => setView("nigeria", true));
+    $("tab-states").addEventListener("click", () => { setView("states", true); render(); });
+    document.querySelector(".tabs").addEventListener("keydown", e => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const v = $("nigeriaView").hidden ? "nigeria" : "states";
+      if (v === "nigeria" && !NBS) return;
+      setView(v, true); if (v === "states") render(); $("tab-" + v).focus();
+    });
+    let nt; $("nfind").addEventListener("input", () => { clearTimeout(nt); nt = setTimeout(nrender, 150); });
     $("state").addEventListener("change", () => { current = null; $("detail").hidden = true; render(); });
     let t; $("find").addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 150); });
   }).catch(() => { $("grid").innerHTML = '<div class="empty">Prices could not be loaded. Please refresh.</div>'; });

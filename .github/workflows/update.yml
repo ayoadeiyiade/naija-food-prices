@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python scripts/fetch_data.py
+      - name: Fetch new NBS months (keeps cached files if NBS is down)
+        run: python scripts/fetch_nbs.py || echo "::warning::NBS fetch failed, using cached files"
       - name: Test and build
         run: |
           pytest -q
